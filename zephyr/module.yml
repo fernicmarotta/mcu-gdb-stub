@@ -1,0 +1,4 @@
+name: mcu-gdb-stub
+build:
+  cmake: zephyr
+  kconfig: zephyr/Kconfig

@@ -1,0 +1,28 @@
+menuconfig MCU_GDB_STUB
+	bool "mcu-gdb-stub: GDB server running inside the firmware"
+	depends on CPU_CORTEX_M && ARMV7_M_ARMV8_M_MAINLINE
+	depends on !NULL_POINTER_EXCEPTION_DETECTION_DWT
+	depends on !CORTEX_M_DEBUG_MONITOR_HOOK
+	select THREAD_MONITOR
+	help
+	  GDB Remote Serial Protocol stub with halt, step and FPB/DWT
+	  breakpoints through the DebugMonitor exception (it provides
+	  z_arm_debug_monitor, weak in Zephyr) and a read-only view of the
+	  Zephyr kernel (gdb_kernel_zephyr()). The application injects the
+	  link and the memory map and calls gdb_stub_init()/gdb_stub_poll().
+
+if MCU_GDB_STUB
+
+config MCU_GDB_STUB_DEBUGMON_PRIORITY
+	int "DebugMonitor exception priority"
+	default 14
+	range 0 15
+	help
+	  IRQs that feed the link (e.g. Ethernet RX) must have a higher
+	  priority (lower number) so they keep running while halted.
+
+config MCU_GDB_STUB_MAX_THREADS
+	int "Maximum number of threads reported to GDB"
+	default 64
+
+endif # MCU_GDB_STUB
