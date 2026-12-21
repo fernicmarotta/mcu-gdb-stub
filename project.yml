@@ -1,0 +1,80 @@
+---
+# Host unit tests (Ceedling + CMock). Built as 32-bit so target addresses fit uint32_t.
+# No RTOS is needed: collaborators are CMock mocks driven by the spies in tests/spies.
+
+:project:
+  :use_exceptions: FALSE
+  :use_mocks: TRUE
+  :use_test_preprocessor: :none
+  :build_root: build/test
+  :test_file_prefix: test_
+  :default_tasks:
+    - test:all
+
+:extension:
+  :executable: .out
+
+:paths:
+  :test:
+    - +:tests/unit/**
+  :support:
+    - tests/support
+  :source:
+    - core/**
+    - arch
+    - arch/cortexm
+    - target
+    - tests/spies
+  :include:
+    - inc
+    - inc/mcu-gdb-stub
+    - core/**
+    - arch
+    - arch/cortexm
+    - target
+    - transport
+    - tests/support
+    - tests/spies
+
+:defines:
+  :test:
+    :*:
+      - GDB_ARCH_CORTEXM=1
+      - GDB_ENABLE_FPU=1
+    :test_gdb_stub.c:
+      - GDB_ENABLE_DEBUG_MONITOR=1
+    :test_gdb_protocol_halt.c:
+      - GDB_ENABLE_DEBUG_MONITOR=1
+    :test_gdb_arch_cortexm.c:
+      - GDB_ENABLE_DEBUG_MONITOR=1
+
+:cmock:
+  :mock_prefix: mock_
+  :when_no_prototypes: :warn
+  :enforce_strict_ordering: FALSE
+  :plugins:
+    - :ignore
+    - :callback
+    - :ignore_arg
+    - :return_thru_ptr
+  :treat_as:
+    uint8_t: HEX8
+    uint16_t: HEX16
+    uint32_t: UINT32
+    bool: UINT8
+
+:flags:
+  :test:
+    :compile:
+      :*:
+        - -m32
+        - -std=gnu11
+        - -Wall
+        - -Wno-unused-function
+    :link:
+      :*:
+        - -m32
+
+:plugins:
+  :enabled:
+    - report_tests_pretty_stdout
